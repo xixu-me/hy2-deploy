@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Check executable permissions and Bash syntax
+        run: |
+          for f in \
+            install.sh verify.sh uninstall.sh \
+            protocols/hysteria2/install.sh protocols/hysteria2/verify.sh protocols/hysteria2/uninstall.sh \
+            protocols/hysteria2/hooks/50-hy2-copy-domain-cert \
+            protocols/vless/install.sh protocols/vless/verify.sh protocols/vless/uninstall.sh; do
+            test -x "$f"
+            bash -n "$f"
+          done
+          bash -n lib/common.sh
+
+      - name: Run ShellCheck (info severity, follow sourced libs)
+        run: |
+          shellcheck -S info -x -P SCRIPTDIR \
+            install.sh verify.sh uninstall.sh lib/common.sh \
+            protocols/hysteria2/install.sh protocols/hysteria2/verify.sh protocols/hysteria2/uninstall.sh \
+            protocols/hysteria2/hooks/50-hy2-copy-domain-cert \
+            protocols/vless/install.sh protocols/vless/verify.sh protocols/vless/uninstall.sh
+
+      - name: Verify CLI help and argument validation
+        run: |
+          ./install.sh --help >/dev/null
+          ./install.sh --protocol hysteria2 --help >/dev/null
+          ./install.sh --protocol vless --help >/dev/null
+          ./verify.sh --help >/dev/null
+          ./verify.sh --protocol hysteria2 --help >/dev/null
+          ./verify.sh --protocol vless --help >/dev/null
+          ./uninstall.sh --help >/dev/null
+          ./protocols/hysteria2/install.sh --help >/dev/null
+          ./protocols/hysteria2/verify.sh --help >/dev/null
+          ./protocols/hysteria2/uninstall.sh --help >/dev/null
+          ./protocols/vless/install.sh --help >/dev/null
+          ./protocols/vless/verify.sh --help >/dev/null
+          ./protocols/vless/uninstall.sh --help >/dev/null
+          ! ./install.sh --protocol invalid 2>/dev/null
+          ! ./install.sh --protocol hysteria2 --domain 2>/dev/null
+          ! ./install.sh --protocol vless --port 99999 2>/dev/null
+          ! ./install.sh --unknown-flag 2>/dev/null
+          ! ./verify.sh --unknown-flag 2>/dev/null
+          ! ./uninstall.sh --unknown-flag 2>/dev/null

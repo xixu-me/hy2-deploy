@@ -1,0 +1,6 @@
+.DS_Store
+*.log
+*.bak
+*.tmp
+mihomo-proxy*.yaml
+secrets/

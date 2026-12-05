@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Asset Origin — __DOMAIN__</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 4rem 1.25rem;
+      font: 15px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: #1e293b;
+      background: #f8fafc;
+    }
+    .wrap {
+      max-width: 38rem;
+      margin: 0 auto;
+      background: #ffffff;
+      border-top: 3px solid #0f172a;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, .08);
+      padding: 2rem;
+    }
+    h1 { font-size: 1.35rem; font-weight: 600; margin: 0 0 .5rem; }
+    p { margin: 0 0 1.25rem; color: #475569; }
+    table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+    th, td { text-align: left; padding: .55rem 0; border-bottom: 1px solid #e2e8f0; }
+    th { color: #64748b; font-weight: 500; width: 40%; }
+    tr:last-child th, tr:last-child td { border-bottom: none; }
+    @media (prefers-color-scheme: dark) {
+      body { color: #e2e8f0; background: #0f172a; }
+      .wrap { background: #1e293b; border-top-color: #38bdf8; box-shadow: none; }
+      p { color: #94a3b8; }
+      th, td { border-bottom-color: #334155; }
+      th { color: #94a3b8; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>__DOMAIN__</h1>
+    <p>Direct object origin for versioned static files. Root browsing is disabled; request assets by full path.</p>
+    <table>
+      <tr><th>Access</th><td>Public read-only (GET / HEAD)</td></tr>
+      <tr><th>Caching</th><td>Content-hashed filenames</td></tr>
+      <tr><th>Index</th><td>Not published</td></tr>
+    </table>
+  </div>
+</body>
+</html>

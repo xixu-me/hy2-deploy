@@ -1,0 +1,29 @@
+#!/bin/bash
+set -euo pipefail
+umask 077
+
+lineage=${RENEWED_LINEAGE:?RENEWED_LINEAGE is required}
+[[ "$lineage" == /etc/letsencrypt/live/hy2-domain ]] || exit 0
+
+domain=$(cat /etc/hysteria/domain)
+openssl x509 -in "$lineage/cert.pem" -checkhost "$domain" -noout
+openssl x509 -in "$lineage/cert.pem" -checkend 3600 -noout
+
+root=/etc/hysteria/tls-live
+install -d -o root -g hysteria -m 0750 "$root"
+
+if [ -f "$root/current/fullchain.pem" ] && [ -f "$root/current/privkey.pem" ] &&
+   cmp -s "$lineage/fullchain.pem" "$root/current/fullchain.pem" &&
+   cmp -s "$lineage/privkey.pem" "$root/current/privkey.pem"; then
+    exit 0
+fi
+
+fresh=$(mktemp -d "$root/version.XXXXXXXX")
+chown root:hysteria "$fresh"
+chmod 0750 "$fresh"
+install -o root -g hysteria -m 0640 "$lineage/fullchain.pem" "$fresh/fullchain.pem"
+install -o root -g hysteria -m 0640 "$lineage/privkey.pem" "$fresh/privkey.pem"
+ln -s "$(basename "$fresh")" "$root/next.$$.link"
+mv -Tf "$root/next.$$.link" "$root/current"
+
+find "$root" -mindepth 1 -maxdepth 1 -type d -name 'version.*' -mtime +7 -exec rm -rf -- {} +
